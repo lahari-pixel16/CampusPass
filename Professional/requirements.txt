@@ -1,0 +1,14 @@
+Flask>=3.1
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+Flask-Mail
+Flask-Limiter
+PyMySQL[rsa]
+qrcode[pil]
+itsdangerous
+openpyxl
+reportlab
+python-dotenv
+pytest
+email-validator

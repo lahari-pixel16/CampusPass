@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if person %}
+<section class="narrow auth-panel {{portal}}">
+<small>{{role|upper}}</small><h1>Profile</h1>
+<form method="post">{{csrf()}}{% include 'auth/fields.html' %}<button>Save changes</button></form>
+</section>
+{% else %}
+<link rel="stylesheet" href="/static/css/access.css">
+<div class="access {{portal}}">
+  <div class="pass-stage">
+    <a href="/login" class="all-portals">&larr; All portals</a>
+    <div class="pass-art" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="credential">
+        <div class="slot"></div>
+        <div class="emblem"><i class="bi bi-{{info[1]}}"></i></div>
+        <b>{{info[0]}}</b>
+        <div class="credential-foot">CampusPass <i class="bi bi-qr-code"></i></div>
+      </div>
+    </div>
+    <div class="stage-caption"><small>Chaitanya (Deemed to be University)</small><p>{{info[2]}}</p></div>
+  </div>
+  <section class="access-sheet">
+    <div class="access-inner">
+      <div class="access-switch">
+        <a href="/login/{{portal}}" {% if not joining %}aria-current="page"{% endif %}>Sign in</a>
+        <a href="/signup/{{portal}}" {% if joining %}aria-current="page"{% endif %}>Create account</a>
+      </div>
+      <h1>{{'Register as a student' if joining and portal=='student' else 'Create ' ~ info[0] ~ ' account' if joining else info[0] ~ ' sign in'}}</h1>
+      {% if joining and portal!='student' %}
+      <p>Your account will need approval from a campus administrator.</p>
+      {% elif joining %}<p>Choose an event after signup to receive your personal QR pass.</p>
+      {% else %}<p>Enter your email and password to open your dashboard.</p>{% endif %}
+      {% if signup_error %}<p role="alert" class="alert alert-warning">{{signup_error}}</p>
+      <a href="/login">Choose a sign-in portal</a>{% endif %}
+      <form method="post">{{csrf()}}{% include 'auth/fields.html' %}
+        <button class="reveal" type="button" hidden>Show password</button>
+        <button class="proceed" type="submit">{{'Create account' if joining else 'Sign in as ' ~ info[0]}} <span aria-hidden="true">→</span></button>
+      </form>
+      {% if joining %}
+      <a class="switch-link" href="/login/{{portal}}">Already registered? Sign in</a>
+      <details><summary>Other sign-in options</summary>{% for key,item in portals.items() if key!=portal %}<a href="/login/{{key}}">{{item[0]}}</a> {% endfor %}</details>
+      {% else %}<a class="switch-link" href="/signup/{{portal}}">Create {{info[0]}} account</a>{% endif %}
+    </div>
+  </section>
+</div>
+<script defer src="/static/js/access.js"></script>
+{% endif %}
+{% endblock %}

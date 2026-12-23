@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}<h1>My passes</h1><p id="offline">Save a PNG for offline entry on your own device.</p><div class="grid">
+{% for r in rows %}{% set e=r.event %}<article id="pass-{{r.id}}" class="ticket pad"><small>{{ e.category|upper }}</small><h2>{{e.title}}</h2>
+{{badge('Checked in' if r.entry else 'Expired' if e.end_time<now else r.status)}} {% if e.status!='published' %}{{badge(e.status)}}{% endif %}
+<p>{{e.start_time.strftime('%d %b %Y · %H:%M')}}<br>{{e.venue}} · {{current_user.name}} &middot; {{current_user.roll_no}}</p>
+{% if r.status=='pending' %}<p>Waiting for organiser approval. Your QR will appear here once your seat is confirmed.</p>
+{% elif r.status=='waitlisted' %}<p>Waiting for a seat. Your QR will appear automatically when a place opens.</p>{% endif %}
+{% if r.status=='approved' %}
+<img class="qr" alt="Entry QR for {{e.title}}" src="/qr/{{r.id}}.png">
+<div class="online"><a href="/qr/{{r.id}}.png?save">Download PNG</a> · <a href="/calendar/{{r.id}}">Calendar</a>
+{% if r.entry %}{% if e.offers_certificates %}<a class="action" href="/certificate/{{r.id}}">Certificate PDF</a>{% endif %}
+{% if e.end_time<now %}<form method="post" action="/feedback/{{r.id}}">{{csrf()}}<label>Rating<select name="rating">{% for n in range(5,0,-1) %}<option value="{{n}}">{{n}} / 5</option>{% endfor %}</select></label><label>Comments<textarea maxlength="1000" name="comment"></textarea></label><button>Save feedback</button></form>{% endif %}{% endif %}</div>
+{% endif %}
+{% if not r.entry and r.status in ['approved','pending','waitlisted'] and e.end_time>=now %}<form class="online" method="post" action="/decision/{{e.id}}/{{r.id}}">{{csrf()}}<button class="plain" name="action" value="cancelled">Cancel registration</button></form>{% endif %}</article>
+{% else %}<p>No passes yet. <a href="/">Explore events</a></p>{% endfor %}</div>{% endblock %}

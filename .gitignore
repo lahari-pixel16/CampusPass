@@ -1,0 +1,18 @@
+.venv/
+.env
+instance/
+__pycache__/
+.pytest_cache/
+install.log
+demo.txt
+pytest-cache-files-*/
+
+# Local exports, credentials and runtime data
+*.zip
+*.db
+*.sqlite*
+*.pyc
+.env.*
+!.env.example
+demo-accounts.txt
+uploads/

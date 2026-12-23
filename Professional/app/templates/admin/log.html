@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<h1>Audit log</h1><section>{{tablehead(['Time','User ID','Action','Details','IP'])}}{% for l in logs %}<tr>{% for v in [l.created_at,l.user_id,l.action,l.details,l.ip] %}<td>{{v}}</td>{% endfor %}</tr>{% else %}<tr><td>No activity recorded.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

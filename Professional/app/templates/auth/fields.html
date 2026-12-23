@@ -1,0 +1,5 @@
+{% if title!='Sign in' %}
+<label>Full name<input name="name" required maxlength="100" value="{{ person.name if person else '' }}"></label>
+{% if not joining or portal=='student' %}<label>Roll number {{ '(required for students)' if roles else '' }}<input name="roll" maxlength="40" value="{{ (person.roll_no or '') if person else '' }}" {{ 'required' if not roles and (not person or person.role=='student') }}></label>{% endif %}{% endif %}
+<label>Email<input type="email" autocomplete="{{'username' if title=='Sign in' else 'email'}}" name="email" required maxlength="254" value="{{ person.email if person else '' }}"></label>
+<label>Password {{ '(leave empty to keep)' if person else '' }}<input type="password" autocomplete="{{'current-password' if title=='Sign in' else 'new-password'}}" name="password" minlength="8" maxlength="128" {{ 'required' if not person }}></label>

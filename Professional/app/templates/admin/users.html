@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% macro selectrole(selected) %}<select aria-label="Role" name="role">{% for s in roles %}<option {{'selected' if s==selected}}>{{s}}</option>{% endfor %}</select>{% endmacro %}
+{% block content %}<h1>Users</h1>
+{% set pending = users|selectattr('role','in',['pending_admin','pending_organiser','pending_staff'])|list %}
+{% if pending %}<section><h2>Account requests ({{pending|length}})</h2>
+<p>Verify the applicant's campus identity before granting access.</p>
+{% for u in pending %}<form method="post" class="bar">{{csrf()}}<input type="hidden" name="uid" value="{{u.id}}">
+<strong>{{u.name}}</strong> {{u.email}} <button name="role" value="{{u.role[8:]}}">Approve {{u.role[8:]}}</button>
+<button name="role" class="plain" value="denied" formaction="/deny/{{u.id}}">Decline</button></form>{% endfor %}</section>{% endif %}<section><details><summary>Add account</summary><form method="post">{{csrf()}}{% include 'auth/fields.html' %}{{selectrole('student')}}<button>Create</button></form></details></section>
+<section>{{tablehead(['Name','Email','Role'])}}{% for u in users if u.role in roles %}<tr><td>{{u.name}}</td><td>{{u.email}}</td><td>{% if u.id!=current_user.id %}<form method="post" class="bar">{{csrf()}}<input type="hidden" name="uid" value="{{u.id}}">{{selectrole(u.role)}}<button>Save</button></form>{% else %}{{u.role}}{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

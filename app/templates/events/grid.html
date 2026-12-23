@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<header><small>{{ 'GATE STAFF' if role=='staff' else 'CAMPUS EVENTS' }}</small><h1>{{ 'Choose your gate' if role=='staff' else 'Find your next event' }}</h1>
+<p>{{ 'Select an event to start scanning.' if role=='staff' else 'Explore what’s on campus and keep your entry passes in one place.' }}</p></header>
+<div class="bar"><input type="search" class="search" placeholder="Search events or venues" aria-label="Search events"><select id="filter" aria-label="Category"><option value="">All categories</option>{% for c in events|map(attribute='category')|unique %}<option>{{ c }}</option>{% endfor %}</select></div>
+<div class="grid">
+{% for e in events %}<article id="event-{{e.id}}" data-category="{{e.category}}">
+<div class="banner b{{loop.index0%3}}">{% if e.banner_url %}<img src="{{e.banner_url}}" alt="">{% endif %}<b>{{e.start_time.strftime('%d %b')}}</b></div>
+<div class="pad">{% if e.banner_url %}<a href="{{e.banner_url}}" target="_blank" rel="noopener noreferrer">View full poster &#8599;</a><br>{% endif %}<small>{{e.category|upper}}</small><h2>{{e.title}}</h2><p>{{e.description}}</p>{% if e.offers_certificates %}<p class="tag">Participation certificate available</p>{% endif %}
+<p><i class="bi bi-clock"></i> {{e.start_time.strftime('%a, %H:%M')}} · {{e.venue}}</p>
+<progress max="{{e.capacity}}" value="{{e.taken}}" aria-label="Registration"></progress><p>{{e.taken}} / {{e.capacity}} seats filled</p>
+{% if role=='staff' %}<a class="action" href="/scanner/{{e.id}}">Open scanner</a>
+{% elif not role %}<a class="action" href="/login/student">Sign in to register</a> <a href="/signup/student">Create account</a>
+{% elif manager %}{% if role=='admin' or e.organiser_id==current_user.id %}<a href="/event/{{e.id}}">Manage event</a>{% else %}{{badge('Published')}}{% endif %}
+{% elif mine.get(e.id) and mine[e.id]!='cancelled' %}<a href="/passes">{{badge(mine[e.id])}} View pass</a>
+{% else %}<form method="post" action="/register/{{e.id}}">{{csrf()}}<button>{{ 'Request approval' if e.requires_approval else 'Join waitlist' if e.taken>=e.capacity else 'Register' }}</button></form>{% endif %}</div></article>{% endfor %}
+</div><p id="empty" {{'hidden' if events}}>No matching events.</p>{% endblock %}

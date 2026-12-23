@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="portals">
+  <header class="portal-hero"><small>CHAITANYA (DEEMED TO BE UNIVERSITY)</small>
+  <h1>CampusPass</h1>
+  <p>Choose your role and sign in with your own account.</p></header>
+  <div class="portal-grid">
+    {% for key, info in portals.items() %}
+    <section class="portal-card {{key}}" aria-labelledby="title-{{key}}">
+      <i class="bi bi-{{info[1]}} portal-icon" aria-hidden="true"></i>
+      <h2 id="title-{{key}}">{{info[0]}}</h2>
+      <p>{{info[2]}}</p>
+      <div class="bar">
+        <a class="action" aria-label="Sign in as {{info[0]}}" href="/login/{{key}}">Sign in as {{info[0]}}</a>
+        <a class="join" aria-label="Create account for {{info[0]}}" href="/signup/{{key}}">{{'Create account' if key=='student' else 'Request access'}}</a>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  {% if upcoming %}
+  <div class="event-preview">
+    <div class="preview-heading"><h2>Campus events</h2><a href="/events">View all events &rarr;</a></div>
+    <div class="preview-list">
+    {% for e in upcoming %}
+      <a href="/events#event-{{e.id}}"><small>{{'LIVE NOW' if e.start_time<=now else e.start_time.strftime('%d %b')|upper}}</small>
+      <b>{{e.title}}</b><span>{{e.venue}} &middot; {{e.start_time.strftime('%H:%M')}}</span></a>
+    {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

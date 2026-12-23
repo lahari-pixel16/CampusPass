@@ -1,0 +1,9 @@
+#theme{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:7px;min-height:44px;min-width:44px;width:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);color:var(--ink);font:600 14px/1 system-ui;cursor:pointer;padding:0 13px}
+#theme:hover{background:var(--wash,#edf4ff)}
+#theme:focus-visible{outline:3px solid #5499ff;outline-offset:3px}
+#theme .sun,.dark #theme .moon{display:none}
+.dark #theme .sun{display:block}
+.dark #theme{background:#192b47;color:#e9f2ff}
+.dark #theme:hover{background:#243e62}
+.dark #theme svg{color:#ffd778}
+@media(max-width:620px){#theme span{display:none}#theme{padding:0}.topline b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}

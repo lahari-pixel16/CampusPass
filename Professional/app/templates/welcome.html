@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/static/js/theme.js"></script>
+<title>CampusPass · Chaitanya University</title>
+<link rel="stylesheet" href="/static/css/landing.css">
+<script defer src="/static/vendor/gsap.min.js"></script>
+<script defer src="/static/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/static/js/landing.js"></script><link rel="stylesheet" href="/static/css/theme.css"><link rel="stylesheet" href="/static/css/glass.css"><script defer src="/static/js/glass.js"></script></head>
+<body id="top">
+{% set enter='/' if current_user.is_authenticated else '/login' %}
+{% macro logo() %}<a class="logo" href="#top"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#215bfa"/><path d="M8 8h7v7H8zM21 8h7v7h-7zM8 21h7v7H8zM21 20v5h6v4" stroke="white" stroke-width="2.6" fill="none"/></svg>CampusPass</a>{% endmacro %}
+<div class="mast"><nav>{{logo()}}<div class="top-actions">{% include 'theme.html' %}<a class="signin" href="{{enter}}">{{'Dashboard' if current_user.is_authenticated else 'Sign in'}} <span>↗</span></a></div></nav><div id="progress"></div></div>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="school">Chaitanya (Deemed to be University)</div>
+<h1>Your campus.<br><span>In your pocket.</span></h1>
+<p>From your first registration to your next check-in, keep every campus pass in one place.</p>
+<div class="actions"><a class="primary" href="{{enter}}">Enter CampusPass <span>&rarr;</span></a><a class="secondary" href="#guide">How it works <span>&darr;</span></a></div>
+</div>
+<div class="scene" aria-hidden="true">
+<div class="halo"></div>
+<div class="stack">
+<div class="sheet rear"></div><div class="sheet mid"></div>
+<div class="sheet front">
+<div class="stripe"><strong>CampusPass</strong><small>STUDENT</small></div>
+<div class="campus">{% include 'campus.svg' %}</div>
+<div class="stub"><div><small>ADMIT ONE</small><b>Campus entry</b><em>Chaitanya University</em></div><svg width="80" height="80" viewBox="0 0 25 25" shape-rendering="crispEdges" fill="#112143">
+{% for x in range(25) %}{% for y in range(25) %}{% if not ((x<8 and y<8) or (x>16 and y<8) or (x<8 and y>16)) and (x*x+y*y+x*y+3*x+7*y)%11<5 %}<rect x="{{x}}" y="{{y}}" width="1" height="1"/>{% endif %}{% endfor %}{% endfor %}
+{% for x,y in [(0,0),(18,0),(0,18)] %}<rect x="{{x}}" y="{{y}}" width="7" height="7"/><rect fill="white" x="{{x+1}}" y="{{y+1}}" width="5" height="5"/><rect x="{{x+2}}" y="{{y+2}}" width="3" height="3"/>{% endfor %}</svg></div>
+</div></div>
+<div class="verified"><span>&check;</span> Entry confirmed</div>
+</div></section>
+<section id="guide"><div class="heading"><small>How it works</small><h2>From signup to check-in.</h2></div>
+<div class="tiles">
+<article class="calendar"><div class="cal-art" aria-hidden="true"><div class="cal-top"><b>Schedule</b><span>+</span></div><div class="days">{% for day in 'MTWTFSS' %}<span>{{day}}</span>{% endfor %}{% for n in range(8,22) %}<b>{{n}}</b>{% endfor %}</div></div>
+<div class="copy"><small>01 / Discover</small><h3>Make room for what you love.</h3><p>Browse by category, see available seats and add your plans to your calendar.</p></div></article>
+<article class="wallet"><div class="copy"><small>02 / Register</small><h3>Your own QR pass.</h3><p>Once confirmed, find your ticket in My passes or save it to your phone.</p></div>
+<div class="mini" aria-hidden="true"><svg width="80" height="80" viewBox="0 0 25 25" shape-rendering="crispEdges" fill="#112143">
+{% for x in range(25) %}{% for y in range(25) %}{% if not ((x<8 and y<8) or (x>16 and y<8) or (x<8 and y>16)) and (x*x+y*y+x*y+3*x+7*y)%11<5 %}<rect x="{{x}}" y="{{y}}" width="1" height="1"/>{% endif %}{% endfor %}{% endfor %}
+{% for x,y in [(0,0),(18,0),(0,18)] %}<rect x="{{x}}" y="{{y}}" width="7" height="7"/><rect fill="white" x="{{x+1}}" y="{{y+1}}" width="5" height="5"/><rect x="{{x+2}}" y="{{y+2}}" width="3" height="3"/>{% endfor %}</svg></div></article>
+<article class="entry"><div class="copy"><small>03 / Check in</small><h3>One scan at the gate.</h3><p>Show your QR code to staff to record your attendance.</p></div><div class="tick" aria-hidden="true">&check;</div></article>
+</div></section>
+<section id="roles">
+<div class="heading"><small>Choose your portal</small><h2>Where do you fit in?</h2></div>
+<div class="portals">
+{% for key,label,icon,desc in [
+ ('student','Student','M2 9 12 4 22 9 12 14Z M6 11v6q6 5 12 0v-6 M22 9v7','Keep your schedule and passes together.'),
+ ('organiser','Organiser','M4 4v16h17 M9 15v-4 M14 15V5 M19 15V8','Track registrations and attendance for your assigned activities.'),
+ ('staff','Scanner Staff','M3 8V3h5 M16 3h5v5 M3 16v5h5 M16 21h5v-5 M3 12h18','Scan passes at the gate and catch repeat entries.'),
+ ('admin','Admin','M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6','Manage accounts, publish updates and review reports.') ] %}
+<{{'article' if current_user.is_authenticated else 'a href=/login/'+key}} class="portal-tile">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icon}}"/></svg>
+<h3>{{label}}{% if not current_user.is_authenticated %} <span>↗</span>{% endif %}</h3><p>{{desc}}</p>
+</{{'article' if current_user.is_authenticated else 'a'}}>
+{% endfor %}
+</div></section>
+<section class="answers"><div><small>Before you arrive</small><h2>Quick answers.</h2></div>
+<div>{% for q,a in [
+ ('Where is my QR code?', 'Sign in as a student and open My passes. Your code appears once your registration is confirmed.'),
+ ('Can I use a pass twice?', 'Each pass admits one student once. A second scan shows that the pass has already been used.'),
+ ('When can I get a certificate?', 'After check-in, look in My passes. A PDF is available only when the organiser offers certificates.'),
+ ('How do I switch roles?', 'Sign out first. Choose the other portal and sign in with the account assigned to that role.') ] %}
+<details><summary>{{q}}</summary><p>{{a}}</p></details>{% endfor %}</div></section>
+<section class="launch"><h2>Your pass is a tap away.</h2><a href="{{enter}}" class="primary">{{'My dashboard' if current_user.is_authenticated else 'Enter CampusPass'}} →</a></section>
+</main>
+<footer>{{logo()}}<a href="#top">Back to top &uarr;</a></footer>
+</body></html>

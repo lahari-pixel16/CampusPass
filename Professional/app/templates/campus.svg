@@ -1,0 +1,15 @@
+<svg viewBox="210 0 1020 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="windows" width="48" height="56" patternUnits="userSpaceOnUse"><rect x="14" y="12" width="19" height="30" rx="3" fill="#ffde9c"/></pattern>
+<g id="tree"><rect x="-4" width="8" height="85"/><ellipse rx="28" ry="58"/></g>
+</defs>
+<circle cx="1070" cy="175" r="104" fill="#ffe6af"/>
+<path fill="#366494" d="M0 180Q200 120 480 215T1000 190T1440 163V320H0Z"/>
+<g fill="#13315b"><rect x="382" y="164" width="676" height="150"/><rect x="399" y="180" width="642" height="114" fill="url(#windows)"/>
+<path d="M600 300V145H555L720 51 885 145H840V300Z"/><path d="M720 54V5H782L765 20 782 34H724V54" fill="#80f1ef"/>
+<circle cx="720" cy="108" r="21" fill="#fff0c1"/><path d="M720 93V108L730 115" stroke="#13315b" stroke-width="4" fill="none"/>
+<path d="M620 155H820M620 278H820M639 160V275M680 160V275M760 160V275M801 160V275" stroke="#accbf0" stroke-width="13"/>
+<path d="M701 285V222A19 19 0 0 1 739 222V285" fill="#ffd08c"/>
+{% for x in [135,220,301,355,1083,1140,1240,1330] %}<use href="#tree" x="{{x}}" y="{{180+loop.index%3*21}}"/>{% endfor %}</g>
+<path d="M0 225Q350 320 720 288T1440 225V320H0Z" fill="#0b2042"/>
+</svg>

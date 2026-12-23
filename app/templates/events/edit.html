@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}<section class="narrow"><h1>{{'Edit' if e.id else 'New'}} event</h1><form method="post" enctype="multipart/form-data">{{csrf()}}
+<label>Choose poster from Photos<input type="file" id="poster" name="poster" accept="image/png,image/jpeg,image/webp"></label>
+<p>PNG, JPG or WebP under 10 MB. An upload takes priority over a banner link.</p>
+<img id="poster-preview" alt="Poster preview" style="width:100%;max-height:360px;object-fit:contain" {% if e.banner_url %}src="{{e.banner_url}}"{% else %}hidden{% endif %}>
+{% if (e.banner_url or '').startswith('/posters/') %}<label><input name="remove_poster" type="checkbox"> Remove uploaded poster</label>{% endif %}
+{% for k in ['title','description','venue','category','banner_url'] %}<label>{{k|replace('_',' ')|capitalize}} {{'(optional HTTPS)' if k=='banner_url'}}<input name="{{k}}" value="{{'' if k=='banner_url' and (e[k] or '').startswith('/posters/') else (e[k] or '')}}" {{'required' if k!='banner_url'}} maxlength="{{ {'description':1500,'category':50,'banner_url':500}.get(k,120) }}"></label>{% endfor %}
+{% for k in ['start','end'] %}<label>{{k|capitalize}} (campus time)<input name="{{k}}" type="datetime-local" required value="{{ e[k+'_time'].strftime('%Y-%m-%dT%H:%M') if e.id else '' }}"></label>{% endfor %}
+<label>Capacity<input type="number" name="capacity" min="{{[1,e.taken]|max}}" max="100000" required value="{{e.capacity or 50}}"></label>
+{% if owners %}<label>Event manager<select name="owner">{% for u in owners %}<option value="{{u.id}}" {{'selected' if e.id and e.organiser_id==u.id}}>{{u.name}} ({{u.role}})</option>{% endfor %}</select></label>{% endif %}
+<label>Status<select name="status">{% for s in ['draft','published','closed'] %}<option {{'selected' if e.status==s or (not e.id and config.PRESENTATION and s=='published')}}>{{s}}</option>{% endfor %}</select></label>
+<p>Published events appear on the Student and Scanner staff dashboards until the event ends.</p>
+<label><input type="checkbox" name="approval" {{'checked' if e.requires_approval}}> Require approval</label><label><input type="checkbox" name="certificates" {{'checked' if e.id and e.offers_certificates}}> Offer participation certificates</label>
+<p>Only checked-in students can download a certificate. Turning this off also disables bulk certificate downloads.</p>
+<button>Save event</button></form>
+{% if e.id %}<form method="post">{{csrf()}}<button name="close" class="plain">Close event</button></form>{% endif %}</section>{% endblock %}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#80acce"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<linearGradient id="glass"><stop stop-color="#295a83"/><stop offset=".6" stop-color="#abd6e9"/><stop offset="1" stop-color="#5981a7"/></linearGradient>
+<linearGradient id="steel" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#889fb3"/></linearGradient>
+<pattern id="tiles" width="58" height="58" patternUnits="userSpaceOnUse" patternTransform="skewY(-20)"><path d="M0 58V0H58" fill="none" stroke="#effaff" stroke-width="5"/><path d="M4 58V4H58" fill="none" stroke="#224763" opacity=".5" stroke-width="3"/></pattern>
+</defs>
+<rect width="800" height="500" fill="url(#sky)"/>
+<g fill="url(#glass)"><path id="wing" d="M-40 250L560 22V550H-40Z"/><path d="M560 22L820 190V510H560Z" fill="#365e7b"/></g>
+<use href="#wing" fill="url(#tiles)"/>
+<path d="M-10 246L561 26 820 193M-10 362L560 170 810 308" fill="none" stroke="url(#steel)" stroke-width="30"/>
+<path d="M460 550C470 240 510 113 830 90M210 530C220 230 430 0 810 -10" fill="none" stroke="#567794" stroke-width="48"/>
+<path d="M461 550C470 240 510 101 830 78M210 530C220 220 430 -12 810 -22" fill="none" stroke="url(#steel)" stroke-width="36"/>
+<path d="M-20 0H230L0 204Z" fill="#f3f7fa"/><path d="M0 208L230 0H300L0 244" fill="#98b1c1"/>
+</svg>

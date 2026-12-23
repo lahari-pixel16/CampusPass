@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="report-head"><div><small>{{role|upper}} / LIVE OVERVIEW</small><h1>{{event.title if event else 'Admin dashboard' if role=='admin' else 'Organiser dashboard'}}</h1></div>
+{% if not event %}<a class="action" href="/events"><i class="bi bi-calendar3"></i> Campus events</a>{% endif %}</header>
+{% if event and event.banner_url %}<a target="_blank" rel="noopener noreferrer" href="{{event.banner_url}}">View full poster</a> &middot; {% endif %}{% if event %}<a href="/edit/{{event.id}}">Edit event</a> · {{badge(event.status)}}{% endif %}
+<div class="stats" data-url="/api/stats{{'/'+event.id|string if event else ''}}">{% for label in ['Registered','Checked in','Pending','Capacity used'] %}<section><i class="bi bi-{{['ticket-perforated','check-circle','hourglass-split','pie-chart'][loop.index0]}}"></i> {{label}}<strong><span class="spinner-border spinner-border-sm"></span></strong></section>{% endfor %}</div>
+<div class="grid analytics"><section>Check-ins per minute<div class="chart"><canvas id="times"></canvas></div></section><section>Attendance<div class="chart"><canvas id="attendance"></canvas></div></section>{% if not event %}<section>Events by category<div class="chart"><canvas id="categories"></canvas></div></section>{% endif %}</div>
+<section>{% if event %}<h2>Participants</h2><div class="bar">{% for fmt in ['csv','xlsx','pdf','certificates'] if fmt!='certificates' or event.offers_certificates %}<a href="/export/{{event.id}}/{{fmt}}">{{fmt|upper}}</a>{% endfor %}</div>
+{{tablehead(['Name','Roll','Status','Entry','Review'])}}
+{% for r in event.registrations %}<tr><td>{{r.user.name}}</td><td>{{r.user.roll_no}}</td><td>{{badge(r.status)}}</td><td>{{r.entry.scanned_at.strftime('%H:%M') if r.entry else '—'}}</td><td>{% if r.status=='pending' %}<form method="post" action="/decision/{{event.id}}/{{r.id}}">{{csrf()}}<button name="action" value="approved">Approve</button> <button class="plain" name="action" value="rejected">Reject</button></form>{% endif %}</td></tr>{% else %}<tr><td>No participants yet.</td></tr>{% endfor %}
+{% else %}<h2>{{'My events' if role=='organiser' else 'All events'}}</h2>{{tablehead(['Event','Start','Seats','Status','Manage'])}}
+{% for e in events %}<tr><td><a href="/event/{{e.id}}">{{e.title}}</a></td><td>{{e.start_time.strftime('%Y-%m-%d %H:%M')}}</td><td>{{e.taken}} / {{e.capacity}}</td><td>{{badge(e.status)}}</td><td><a href="/edit/{{e.id}}">Edit</a></td></tr>{% else %}<tr><td>Create your first event.</td></tr>{% endfor %}{% endif %}
+</tbody></table></div></section>
+{% if others %}<section><h2>Elsewhere on campus</h2>
+<p>These events belong to other organisers. Your dashboard counts only your events.</p>
+{% for e in others %}<div><a href="/events#event-{{e.id}}">{{e.title}}</a> &middot; {{e.start_time.strftime('%d %b, %H:%M')}} &middot; {{e.venue}}</div>{% endfor %}
+</section>{% endif %}
+{% if event %}<section><h2>Feedback</h2>{% if feedback %}Average {{(feedback|sum(attribute='rating')/feedback|length)|round(1)}} / 5{% endif %}{% for f in feedback %}<p>{{f.rating}} ★ · {{f.comment}}</p>{% else %}No feedback yet.{% endfor %}</section>{% endif %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>{% endblock %}

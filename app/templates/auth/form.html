@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="narrow auth-panel {{portal}}">
+{% if signup_error %}<p role="alert" class="alert alert-warning">{{signup_error}}</p>
+<a href="/login">Choose a sign-in portal</a>{% endif %}
+{% if person %}<small>{{role|upper}}</small><h1>Profile</h1>
+{% else %}
+<a href="/login">&larr; All portals</a>
+<i class="bi bi-{{info[1]}} portal-icon"></i>
+<h1>{{'Register as a student' if joining and portal=='student' else 'Create ' ~ info[0] ~ ' account' if joining else info[0] ~ ' sign in'}}</h1>
+{% if joining and portal!='student' %}
+<p>Your account will need approval from a campus administrator.</p>
+{% elif joining and portal=='student' %}<p>Choose an event after signup to receive your personal QR pass.</p>
+{% else %}<p>{{info[2]}}</p>{% endif %}
+{% endif %}
+<form method="post">{{csrf()}}{% include 'auth/fields.html' %}
+<button>{{'Save changes' if person else 'Create account' if joining else 'Sign in as ' ~ info[0]}}</button></form>
+{% if joining %}<a href="/login/{{portal}}">Already registered? Sign in</a>
+<details><summary>Other sign-in options</summary>{% for key,item in portals.items() if key!=portal %}<a href="/login/{{key}}">{{item[0]}}</a> {% endfor %}</details>
+{% elif not person %}<a href="/signup/{{portal}}">Create {{info[0]}} account</a>{% endif %}
+</section>{% endblock %}

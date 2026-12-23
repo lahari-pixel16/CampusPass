@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="student-bento"><div class="overview">
+<section class="hello">
+<small>Student workspace</small>
+<h1>Welcome back, {{current_user.name.split()[0]}}</h1>
+<p>Explore campus events, check your schedule and keep your QR passes ready for entry.</p>
+<div class="bar"><a class="action" href="/events"><i class="bi bi-compass"></i> Browse events</a><a class="outline" href="/passes"><i class="bi bi-qr-code"></i> My passes</a></div>
+</section>
+{% if featured %}
+<a class="spotlight" href="/events#event-{{featured.id}}">
+{% if featured.banner_url %}<img alt="" src="{{featured.banner_url}}">{% endif %}
+<div><small>{{'Happening now' if featured.start_time<=now else 'Featured event'}}</small><h2>{{featured.title}}</h2>
+{{featured.start_time.strftime('%a, %d %b - %H:%M')}} &middot; {{featured.venue}}</div></a>
+{% else %}<a class="spotlight" href="/events"><div><h2>Campus events</h2>Check back for new dates</div></a>{% endif %}
+</div>
+<div class="stats personal">
+{% for label,n,route,icon in [('Campus events',events|length,'/events','calendar3'),('Active passes',active|length,'/passes','qr-code'),('Pending approval',rows|selectattr('status','equalto','pending')|list|length,'/registrations','hourglass-split'),('Attended',rows|selectattr('entry')|list|length,'/registrations','check-circle')] %}
+<a href="{{route}}"><i class="bi bi-{{icon}}"></i>{{label}}<strong>{{n}}</strong><span>&nearr;</span></a>
+{% endfor %}</div>
+</div><section class="agenda"><div class="agenda-title"><h2>Campus schedule</h2><a href="/events">All events &rarr;</a></div>
+{% for e in events %}
+<div class="agenda-row"><div class="datebox">{{e.start_time.strftime('%b')}}<b>{{e.start_time.strftime('%d')}}</b></div>
+<div><a href="/events#event-{{e.id}}">{{e.title}}</a>
+<div>{{e.category}} &middot; {{e.start_time.strftime('%H:%M')}} &ndash; {{e.end_time.strftime('%H:%M')}} &middot; {{e.venue}}</div>
+{% if e.banner_url %}<a class="poster-link" href="{{e.banner_url}}" target="_blank" rel="noopener">View full poster</a>{% endif %}</div>
+{% if e.id in mine and mine[e.id].status!='cancelled' %}<a class="tag" href="/passes#pass-{{mine[e.id].id}}">{{'Checked in' if mine[e.id].entry else mine[e.id].status|capitalize}}</a>
+{% else %}<a class="availability" href="/events#event-{{e.id}}">{{e.capacity-e.taken}} seats left &rarr;</a>{% endif %}</div>
+{% else %}<p>No events are scheduled.</p>{% endfor %}</section>
+{% endblock %}

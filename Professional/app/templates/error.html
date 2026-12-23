@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<section><h1>{{code}}</h1><p>{{ {400:'Check the form values or refresh and try again.',403:'Your account cannot access this page.',404:'There is nothing here yet.',409:'Record unavailable or already in use. Check email, roll number or registration status.',429:'Too many attempts. Try again shortly.',500:'Something went wrong. Please try again.'}.get(code) }}</p><a href="/">Back home</a></section>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<small>Student workspace</small><h1>{{'My schedule' if schedule else 'Registrations'}}</h1>
+<section class="agenda">
+{% for r in rows %}{% set e=r.event %}
+<div class="agenda-row"><div class="datebox">{{e.start_time.strftime('%b')}}<b>{{e.start_time.strftime('%d')}}</b></div>
+<div><a href="/passes#pass-{{r.id}}">{{e.title}}</a><div>{{e.start_time.strftime('%Y &middot; %H:%M')|safe}} &middot; {{e.venue}}</div>
+{{badge('Checked in' if r.entry else r.status)}}</div>
+{% if schedule %}<a class="outline" href="/calendar/{{r.id}}">Add to calendar</a>{% else %}<a href="/passes#pass-{{r.id}}">Details &rarr;</a>{% endif %}</div>
+{% else %}<p>{{'No upcoming confirmed events.' if schedule else 'No registrations yet.'}}</p><a href="/events">Browse events &rarr;</a>{% endfor %}
+</section>{% endblock %}

@@ -1,0 +1,38 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro badge(label) %}<span class="tag"><i class="bi bi-{{ 'check-circle' if label in ['approved','published','Checked in'] else 'info-circle' }}"></i> {{ label|capitalize }}</span>{% endmacro %}
+{% macro tablehead(headers) %}<input class="search" type="search" placeholder="Search table" aria-label="Search table"><div class="scroll"><table><thead><tr>{% for h in headers %}<th><button class="sort">{{ h }} ↕</button></th>{% endfor %}</tr></thead><tbody>{% endmacro %}
+{% set role=current_user.role if current_user.is_authenticated else '' %}
+{% set manager=role in ['admin','organiser'] %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/static/js/theme.js"></script>
+<title>CampusPass · QR Event Entry</title>
+<meta name="csrf" content="{{ csrf_token() }}">
+<link rel="manifest" href="/static/app.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="/static/css/style.css">
+<script defer src="/static/js/app.js"></script><link rel="stylesheet" href="/static/css/theme.css"><link rel="stylesheet" href="/static/css/studio.css"><link rel="stylesheet" href="/static/css/glass.css"><script defer src="/static/js/glass.js"></script></head>
+{% set links=[('/', 'house-door','Home' if role=='student' else 'QR scanner' if role=='staff' else 'Dashboard'),('/events','compass','Events')] %}
+{% if role=='student' %}{% set links=links+[('/passes','qr-code','My passes'),('/registrations','ticket-perforated','Registrations'),('/schedule','calendar3','My schedule')] %}{% endif %}
+{% if manager %}{% set links=links+[('/new','plus-square','New event')] %}{% endif %}
+{% if role=='admin' %}{% set links=links+[('/users','people','Users'),('/audit','clock-history','Audit log')] %}{% endif %}
+{% set pages=namespace(title='CampusPass') %}
+{% for href,icon,label in links+[('/profile','person','Profile')] %}{% if request.path==href %}{% set pages.title=label %}{% endif %}{% endfor %}
+<body data-role="{{role}}" class="{{'workspace' if role else 'guest'}}">
+<nav id="rail" aria-label="Main navigation"><a class="brand" href="/welcome"><i class="bi bi-qr-code"></i> CampusPass</a>
+{% if role %}
+<div class="navlinks">{% for href,icon,label in links %}
+<a href="{{href}}" {% if request.path==href %}aria-current="page"{% endif %}><i class="bi bi-{{icon}}"></i>{{label}}</a>
+{% endfor %}</div>
+<a class="identity" href="/profile"><b>{{current_user.name[:1]|upper}}</b><span>{{current_user.name}}<em>{{role|capitalize}}</em></span><i class="bi bi-chevron-right"></i></a>
+{% else %}<a href="/events">Campus events</a><a href="/login">Sign in</a>{% endif %}
+{% if not role %}{% include 'theme.html' %}{% endif %}</nav>
+{% if role %}<div class="topline">
+<button id="menu" class="plain" aria-controls="rail" aria-expanded="false" aria-label="Menu">&#9776;</button>
+<span>CampusPass &nbsp; / &nbsp;</span><b>{{pages.title}}</b>
+{% include 'theme.html' %}
+<a href="/profile">{{role|capitalize}}</a><form action="/logout" method="post">{{csrf()}}<button class="plain">Sign out</button></form></div>{% endif %}
+<main>
+{% for msg in get_flashed_messages() %}<div class="notice" role="status">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}</main></body></html>
