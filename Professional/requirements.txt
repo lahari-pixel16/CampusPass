@@ -12,3 +12,5 @@ reportlab
 python-dotenv
 pytest
 email-validator
+
+vercel-blob==0.6.6

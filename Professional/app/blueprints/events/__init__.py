@@ -24,6 +24,10 @@ def poster(filename):
         if not current_user.is_authenticated:
             abort(404)
         manage(event.id)
+    if current_app.config.get("CLOUD_POSTERS"):
+        from vercel.blob.sync import get_blob
+        from flask import Response
+        return Response(get_blob("posters/"+filename, access="private").body, mimetype="image/jpeg")
     return send_from_directory(Path(current_app.instance_path)/'posters',filename)
 
 
@@ -41,7 +45,14 @@ def save_poster(upload):
         abort(400)
     background = Image.new('RGB',image.size,'white')
     background.paste(image,mask=image.getchannel('A'))
-    background.save(directory/filename,quality=92)
+    if current_app.config.get("CLOUD_POSTERS"):
+        from io import BytesIO
+        from vercel.blob.sync import put_blob
+        buffer = BytesIO()
+        background.save(buffer,format="JPEG",quality=92)
+        put_blob("posters/"+filename, buffer.getvalue(), access="private", content_type="image/jpeg")
+    else:
+        background.save(directory/filename,quality=92)
     return '/posters/'+filename
 
 

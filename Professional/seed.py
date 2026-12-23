@@ -9,7 +9,7 @@ from app import create_app, db
 from app.models import User, Event, Attendance, Registration
 from app.services.qr_service import issue
 
-def populate(password=None):
+def populate(password=None, *, hashes=None):
     db.create_all()
     if not User.query.first():
         users = []
@@ -17,7 +17,7 @@ def populate(password=None):
         for i, name in enumerate(['admin','organiser','staff','student','maya','arun']):
             u = User(name=['Nila Rao','Vivek Das','Isha Jain','Lahari','Maya Sen','Arun Roy'][i],
                      email=name+'@example.com', role=name if i<3 else 'student',
-                     roll_no=f'CS10{i}', password_hash=generate_password_hash(password[name+"@example.com"] if isinstance(password,dict) else password))
+                     roll_no=f'CS10{i}', password_hash=hashes[name+"@example.com"] if hashes else generate_password_hash(password[name+"@example.com"] if isinstance(password,dict) else password))
             users.append(u)
             db.session.add(u)
         db.session.flush()
